@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_GEMINI_MODEL = "gemini-3.8-flash"
+DEFAULT_GEMINI_MODEL = "gemma-4-31b-it"
 
 
 @dataclass(frozen=True)
@@ -25,6 +25,7 @@ class Settings:
     dry_run: bool = False
     reports_dir: Path = ROOT / "reports"
     gmail: GmailSettings = field(default_factory=GmailSettings)
+    history_path: Path | None = None
 
 
 def load_settings(env: Mapping[str, str]) -> Settings:
@@ -34,6 +35,7 @@ def load_settings(env: Mapping[str, str]) -> Settings:
         raise RuntimeError("Missing GITHUB_TOKEN")
     return Settings(
         github_token=token,
+        history_path=Path(env["DIGEST_HISTORY_PATH"]) if env.get("DIGEST_HISTORY_PATH") else None,
         gemini_api_key=env.get("GEMINI_API_KEY", "").strip(),
         gemini_model=env.get("GEMINI_MODEL", DEFAULT_GEMINI_MODEL),
         force_fallback=env.get("FORCE_FALLBACK", "").lower() == "true",

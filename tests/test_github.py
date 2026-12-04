@@ -41,15 +41,15 @@ class TestGitHub(unittest.TestCase):
         self.assertEqual(len(repos), 10)
         self.assertIn("Search failed: Category, bad", warnings[0])
 
-    def test_too_few_repositories_fail(self):
-        with patch("ai_digest.github.request_json", return_value={"items": []}):
+    def test_incomplete_search_with_too_few_repositories_fails(self):
+        with patch("ai_digest.github.request_json", return_value={"items": [], "incomplete_results": True}):
             with self.assertRaisesRegex(RuntimeError, "Only 0 unique repos"):
                 search_repos("token", {"Category": ["query"]})
 
-    def test_candidate_limit_is_preserved(self):
+    def test_ranking_keeps_candidates_for_history_filtering(self):
         with patch("ai_digest.github.request_json", return_value={
             "items": [github_item(i) for i in range(110)],
         }):
             repos, _ = search_repos("token", {"Category": ["query"]})
-        self.assertEqual(len(repos), 100)
+        self.assertEqual(len(repos), 110)
         self.assertEqual(repos[0]["stars"], 109)

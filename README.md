@@ -5,9 +5,17 @@ Minden pénteken 09:17-kor (Europe/Budapest) a GitHub Actions 10–15 releváns 
 ## Működés
 
 1. A GitHub Search API az elmúlt 8 napban aktív nyilvános repókat keres négy témában: coding agents/MCP, QA/Playwright, Unity/game dev és üzleti/RAG/finance.
-2. Ha van `GEMINI_API_KEY`, a `GEMINI_MODEL` beállítás szerinti modellt kéri meg a magyar nyelvű, 10–15 elemű értékelésre (a jelenlegi alapérték és workflow-beállítás: `gemini-3.8-flash`). A kiválasztott repóneveket a kód a GitHub-találatokhoz ellenőrzi.
+2. Ha van `GEMINI_API_KEY`, a `GEMINI_MODEL` beállítás szerinti modellt kéri meg a magyar nyelvű, 10–15 elemű értékelésre (a jelenlegi alapérték és workflow-beállítás: `gemma-4-31b-it`). A kiválasztott repóneveket a kód a GitHub-találatokhoz ellenőrzi.
 3. Ha nincs kulcs, a Gemini API kvótahibát ad, nem elérhető, vagy érvénytelen választ ad, a **Python fallback** determinisztikus, kategóriák között körbeforgó kiválasztást végez (alapból 12 elem). A fallback nem állítja, hogy AI-elemezte a repókat.
 4. Mindkét mód előállítja a `reports/digest.html`, `reports/digest.txt`, `reports/selected.json` fájlokat. A JSON `engine` mezője `gemini` vagy `python`.
+
+## Ismétlések és kevés új találat
+
+A keresés lekérdezésenként legfeljebb 100 frissen aktív GitHub-projektet kér le. A már elküldött repókat a GitHub állandó azonosítója alapján, a jelöltlista szűkítése előtt szűri ki. Az átnevezett repók is felismerhetők. A Gemini és a Python ugyanabból a szűrt listából dolgozik. Ha egy teljes keresés után tíznél kevesebb új repó marad, azon a héten kimarad a levél. A fennmaradó jelöltek később is bekerülhetnek. Hiányos keresés és kevés találat esetén a futás hibát jelez.
+
+A heti egy küldőfolyamathoz a Python beépített SQLite-kezelője elegendő. A visszaigazolt Gmail-küldés után a program csak a levélbe beválogatott repókat jegyzi fel. A helyi adatbázis a `.digest-state/history.sqlite3` fájlban van, az útvonala a `DIGEST_HISTORY_PATH` változóval állítható. Az Actions külön `digest-history` ágon őrzi meg ezt a fájlt, ezért a workflow tokenjének írási jog kell erre az ágra. Ha a küldés után a push sikertelen, a következő éles futás előtt állítsd helyre az adatbázist a hibás futás `delivery-history-<run_id>` artifactjából. A próbaküldés (`dry_run=true`) olvassa az előzményeket, és egyetlen repót sem jelöl elküldöttnek.
+
+A válogatás GitHub-forrású marad. A GitLab vagy a Bitbucket később akkor indokolt, ha rendszeresen kimarad egy-egy hét, és más tárhelyek projektjei is érdekesek az olvasóknak. Ilyen bővítésnél a több helyen tükrözött projektek felismerését is meg kell oldani.
 
 ## Beállítás
 
@@ -19,6 +27,8 @@ A projekt bemutatkozó oldala, adatkezelési tájékoztatója és használati fe
 4. A Gemini ingyenes kvótája és a modellhozzáférés fiók- és projektfüggő; ellenőrizd az [AI Studio rate limits](https://ai.google.dev/gemini-api/docs/rate-limits) oldalon. Free Tierben a beküldött tartalom a szolgáltatás fejlesztésére felhasználható; kizárólag nyilvános GitHub-metaadatokat küldünk.
 
 ## Tesztelés
+
+A weboldal **Feliratkozás** része e-mailes jelentkezést kínál, kézi visszaigazolással. A gomb előre kitöltött levelet nyit meg; nem rögzít automatikusan címzettet. A heti automatizálás továbbra is a beállított címzettnek küld, a feliratkozók kiszolgálásának lépései a [feliratkozási útmutatóban](guides/subscriptions.md) találhatók.
 
 GitHub → **Actions → Weekly AI GitHub digest → Run workflow**:
 
@@ -69,7 +79,7 @@ A `tests/` a felelősségi körökhöz igazodik: konfiguráció, jelentésfeldol
 ## Fontos korlátok
 
 - A GitHub Search `pushed` mezője nem garantál jelentős funkciófrissítést; a licenc metaadat nem jogi audit.
-- Nincs korábbi hetek közti perzisztens deduplikáció. Ugyanaz a repo később ismét bekerülhet.
+- Az előzmény az új verzió első sikeres küldésétől épül. A korábbi levelek repói az első hetekben még előfordulhatnak.
 - A Python fallback kategóriák között egyenletesebb, de általános leírásokat ad; nem talál ki README-ben nem ellenőrzött funkciókat.
 - Harmadik fél kódja nem fut. A GitHub-leírások nem utasítások.
 - A `scripts/oauth_setup.py` helyi OAuth-beállító segédprogram; a workflow ezt nem futtatja, a levélküldéshez a beállított secreteket használja.

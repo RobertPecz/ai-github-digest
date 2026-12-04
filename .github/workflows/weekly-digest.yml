@@ -16,7 +16,7 @@ on:
         default: false
         required: false
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: weekly-ai-github-digest
   cancel-in-progress: false
@@ -31,11 +31,22 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r requirements.txt
       - run: python -m unittest discover -s tests
+      - name: Restore SQLite history
+        run: |
+          branch=refs/heads/digest-history
+          remote_ref=$(git ls-remote origin "$branch")
+          if [[ -n "$remote_ref" ]]; then
+            git fetch --depth=1 origin "$branch"
+            git worktree add --detach .digest-state FETCH_HEAD
+            test -s .digest-state/history.sqlite3
+          else
+            git worktree add --orphan -b digest-history .digest-state
+          fi
       - name: Generate report and send Gmail
         env:
           GITHUB_TOKEN: ${{ github.token }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_MODEL: gemini-3.8-flash
+          GEMINI_MODEL: gemma-4-31b-it
           FORCE_FALLBACK: ${{ inputs.force_fallback || 'false' }}
           DRY_RUN: ${{ inputs.dry_run || 'false' }}
           GMAIL_CLIENT_ID: ${{ secrets.GMAIL_CLIENT_ID }}
@@ -44,6 +55,29 @@ jobs:
           EMAIL_FROM: rob.pecz@gmail.com
           EMAIL_TO: rob.pecz@gmail.com
         run: python scripts/digest.py
+      - name: Save delivery history
+        if: success() && !inputs.dry_run
+        working-directory: .digest-state
+        run: |
+          if [[ -s history.sqlite3 ]]; then
+            git add -f history.sqlite3
+            if ! git diff --cached --quiet; then
+              git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -m "Record delivered digest ${GITHUB_RUN_NUMBER}"
+              for delay in 1 3 9; do
+                git push origin HEAD:refs/heads/digest-history && exit 0
+                sleep "$delay"
+              done
+              exit 1
+            fi
+          fi
+      - name: Preserve history for recovery if saving failed
+        if: failure() && !inputs.dry_run
+        uses: actions/upload-artifact@v4
+        with:
+          name: delivery-history-${{ github.run_id }}
+          path: .digest-state/history.sqlite3
+          include-hidden-files: true
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         if: always()
         with:

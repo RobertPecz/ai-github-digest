@@ -3,7 +3,11 @@ from dataclasses import dataclass
 from typing import TypedDict
 
 
-class Repository(TypedDict):
+class RepositoryIdentity(TypedDict, total=False):
+    id: int
+
+
+class Repository(RepositoryIdentity):
     name: str
     url: str
     description: str

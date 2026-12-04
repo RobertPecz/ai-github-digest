@@ -67,10 +67,35 @@ class TestDigest(unittest.TestCase):
             self.run_digest()
         self.assertEqual(len(list(self.reports.iterdir())), 3)
 
-    def test_invalid_report_is_not_written_or_sent(self):
-        self.source.return_value = (self.repos[:3], [])
-        with self.assertRaisesRegex(ValueError, "10–15"):
+    def test_successive_runs_only_send_unseen_repositories(self):
+        repos = sample_repos(32)
+        self.source.return_value = (repos, [])
+        self.run_digest(dry_run=True)
+        self.sender.side_effect = RuntimeError("OAuth failed")
+        with self.assertRaises(RuntimeError):
             self.run_digest()
+        self.sender.side_effect = None
+        self.run_digest()
+        first = json.loads((self.reports / "selected.json").read_text())["report"]["items"]
+        self.run_digest()
+        second = json.loads((self.reports / "selected.json").read_text())["report"]["items"]
+        self.assertTrue({r["name"] for r in first}.isdisjoint(r["name"] for r in second))
+        self.assertEqual(self.run_digest(), "skipped")
+        self.assertEqual(self.sender.call_count, 3)
+
+    def test_repository_id_survives_rename(self):
+        for i, repo in enumerate(self.repos):
+            repo["id"] = i
+        self.run_digest()
+        for repo in self.repos:
+            repo["name"] += "-renamed"
+            repo["url"] += "-renamed"
+        self.assertEqual(self.run_digest(), "skipped")
+        self.sender.assert_called_once()
+
+    def test_small_pool_skips_email(self):
+        self.source.return_value = (self.repos[:3], [])
+        self.assertEqual(self.run_digest(), "skipped")
         self.assertFalse(self.reports.exists())
         self.sender.assert_not_called()
 

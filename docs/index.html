@@ -12,7 +12,7 @@
   <a class="skip" href="#main">Ugrás a tartalomra</a>
   <header><div class="wrap header-inner">
     <a class="brand" href="index.html" aria-label="AI GitHub Digest főoldal"><span class="mark" aria-hidden="true">ag</span>AI GitHub Digest</a>
-    <nav aria-label="Fő navigáció"><a href="#mukodes">Működés</a><a href="privacy.html">Adatkezelés</a><a href="terms.html">Feltételek</a></nav>
+    <nav aria-label="Fő navigáció"><a href="#mukodes">Működés</a><a href="#feliratkozas">Feliratkozás</a><a href="privacy.html">Adatkezelés</a><a href="terms.html">Feltételek</a></nav>
   </div></header>
   <main id="main" class="wrap">
     <section class="hero" aria-labelledby="title">
@@ -20,7 +20,7 @@
         <p class="eyebrow">Nyilvános projektek · Magyar összefoglaló</p>
         <h1 id="title">Kevesebb keresés.<br><em>Több kipróbálható ötlet.</em></h1>
         <p class="lead">Heti válogatás aktív GitHub-projektekből. Fejlesztői eszközök, tesztautomatizálás és AI-ötletek, gyakorlati példákkal és világosan jelzett korlátokkal.</p>
-        <div class="actions"><a class="button" href="#mukodes">Így készül a válogatás <span aria-hidden="true">↗</span></a><a href="https://github.com/RobertPecz/ai-github-digest">Forráskód a GitHubon</a></div>
+        <div class="actions"><a class="button" href="#feliratkozas">Kérem a heti válogatást <span aria-hidden="true">↗</span></a><a href="#mukodes">Így készül a válogatás</a><a href="https://github.com/RobertPecz/ai-github-digest">Forráskód a GitHubon</a></div>
       </div>
       <aside class="edition" aria-label="A válogatás témái">
         <div class="edition-top"><span>AI GITHUB DIGEST</span><span>HETI VÁLOGATÁS</span></div>
@@ -46,13 +46,29 @@
         <li><span class="number">03 / KÉZBESÍTÉS</span><h3>A beállított címzettnek</h3><p>A program elmenti a jelentést, majd az engedélyezett Gmail-fiókon keresztül elküldi. A küldés nélküli futtatás is támogatott.</p></li>
       </ol>
     </section>
+    <section class="section subscribe" id="feliratkozas" aria-labelledby="subscribe-title">
+      <div>
+        <p class="eyebrow">A következő ötlet a postaládádban</p>
+        <h2 id="subscribe-title">Érdekel a heti válogatás?</h2>
+        <p>Kérd e-mailben a magyar összefoglalót: 10–15 GitHub-projekt, gyakorlati példák és első lépések. Hetente egy válogatás, ingyenesen.</p>
+        <p class="small">A jelentkezéshez nem kell Google-fiókot csatlakoztatnod vagy hozzáférést adnod a postaládádhoz.</p>
+      </div>
+      <div class="subscribe-card">
+        <h3>Jelentkezz e-mailben</h3>
+        <p>A gomb egy előre kitöltött levelet nyit meg a leveleződben. Küldd el arról a címről, amelyre a válogatást kéred; a feliratkozást személyesen igazoljuk vissza.</p>
+        <a class="button" id="subscribe-email" href="mailto:rob.pecz@gmail.com?subject=AI%20GitHub%20Digest%20%E2%80%93%20feliratkoz%C3%A1s&amp;body=Szia!%0D%0A%0D%0ASzeretn%C3%A9m%20hetente%20e-mailben%20megkapni%20az%20AI%20GitHub%20Digest%20v%C3%A1logat%C3%A1st%20erre%20az%20e-mail-c%C3%ADmemre.%20Az%20adatkezel%C3%A9si%20t%C3%A1j%C3%A9koztat%C3%B3t%20elolvastam%3A%0D%0Ahttps%3A%2F%2Frobertpecz.github.io%2Fai-github-digest%2Fprivacy.html%23feliratkozas%0D%0A%0D%0AK%C3%B6sz%C3%B6n%C3%B6m!">Feliratkozási levél megnyitása <span aria-hidden="true">↗</span></a>
+        <p class="small">Nem nyílt meg a leveleződ? Írj a <a href="mailto:rob.pecz@gmail.com">rob.pecz@gmail.com</a> címre „AI GitHub Digest – feliratkozás” tárggyal, és jelezd, hogy kéred a heti levelet.</p>
+        <p class="small">A gomb megnyomása önmagában még nem feliratkozás. Bármikor leiratkozhatsz a heti levélre válaszolva. Küldés előtt olvasd el a <a href="privacy.html#feliratkozas">feliratkozás adatkezelési tudnivalóit</a>.</p>
+      </div>
+    </section>
     <section class="section access" aria-labelledby="access-title">
       <div><p class="eyebrow">Átlátható hozzáférés</p><h2 id="access-title">Mire használjuk<br>a Google-engedélyt?</h2><p>A Gmail-hozzáférés célja az elkészült heti jelentés elküldése a fiók tulajdonosának engedélyével.</p><a href="privacy.html">A teljes adatkezelési tájékoztató <span aria-hidden="true">→</span></a></div>
       <div><ul><li><strong>Kizárólag levélküldés:</strong> a kért jogosultság <code>gmail.send</code>.</li><li><strong>Nincs postaláda-olvasás:</strong> az alkalmazás nem kér jogosultságot a beérkező levelek, névjegyek vagy Drive-fájlok olvasásához.</li><li><strong>Elkülönített AI-feldolgozás:</strong> a Gemini nyilvános GitHub-metaadatokat kap; Gmail-hitelesítő adatot és postaládatartalmat nem.</li><li><strong>Visszavonható engedély:</strong> a hozzáférés a Google-fiók kapcsolatai között megszüntethető.</li></ul></div>
     </section>
     <section class="section" aria-labelledby="questions-title">
       <h2 id="questions-title">Amit érdemes tudni</h2>
-      <details><summary>Lehet itt regisztrálni vagy feliratkozni?</summary><p>A projekt jelenleg személyes automatizálás. Ez az oldal a működését és adatkezelését mutatja be; nincs nyilvános regisztráció vagy hírlevél-feliratkozás.</p></details>
+      <details><summary>Hogyan tudok feliratkozni?</summary><p>A <a href="#feliratkozas">feliratkozási résznél</a> előre kitöltött e-mailt nyithatsz meg. A levél elküldése után a fenntartó kézzel dolgozza fel és igazolja vissza a jelentkezésedet. Nincs szükség külön felhasználói fiókra.</p></details>
+      <details><summary>Hogyan tudok leiratkozni?</summary><p>Válaszolj a heti levélre „Leiratkozás” tárggyal, vagy írj a <a href="mailto:rob.pecz@gmail.com?subject=AI%20GitHub%20Digest%20%E2%80%93%20leiratkoz%C3%A1s">rob.pecz@gmail.com</a> címre arról a címről, amellyel feliratkoztál. A kérelmet kézzel dolgozzuk fel, és visszaigazoljuk a levételt a címzettek közül.</p></details>
       <details><summary>A válogatás ellenőrzött ajánlás?</summary><p>A leírások GitHub-metaadatokra épülnek, és nem jelentenek kódauditot. A licenceket, függőségeket és a projektek tényleges működését használat előtt külön ellenőrizni kell. Az üzleti ötletek nem igazolt bevételi ígéretek.</p></details>
       <details><summary>A Google vagy a GitHub hivatalos szolgáltatása?</summary><p>Nem. Az AI GitHub Digest független projekt, amely a GitHub és a Google API-jait használja. A megnevezések a használt szolgáltatásokat azonosítják, és nem jelentenek jóváhagyást vagy partnerséget.</p></details>
     </section>

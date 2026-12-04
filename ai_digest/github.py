@@ -11,6 +11,7 @@ GITHUB_API = "https://api.github.com/search/repositories"
 def normalize_repo(item: dict, category: str, query: str) -> Repository:
     """Map a GitHub payload to the application's repository data contract."""
     return {
+        **({"id": item["id"]} if "id" in item else {}),
         "name": item["full_name"],
         "url": item["html_url"],
         "description": (item.get("description") or "")[:280],
@@ -45,7 +46,7 @@ def search_repos(token: str, categories: dict[str, list[str]]) -> tuple[list[Rep
                         "q": f"{query} archived:false fork:false pushed:>={start}",
                         "sort": "updated",
                         "order": "desc",
-                        "per_page": 18,
+                        "per_page": 100,
                     },
                 )
                 if payload.get("incomplete_results"):
@@ -56,13 +57,13 @@ def search_repos(token: str, categories: dict[str, list[str]]) -> tuple[list[Rep
             for item in payload.get("items", []):
                 if item.get("disabled") or item.get("private"):
                     continue
-                key = item["full_name"].lower()
+                key = item.get("id", item["full_name"].lower())
                 if key not in found:
                     found[key] = normalize_repo(item, category, query)
                 elif query not in found[key]["signals"]:
                     found[key]["signals"].append(query)
-    if len(found) < 10:
+    if len(found) < 10 and warnings:
         raise RuntimeError(
             f"Only {len(found)} unique repos found; warnings: {warnings}"
         )
-    return rank_repos(found.values())[:100], warnings
+    return rank_repos(found.values()), warnings

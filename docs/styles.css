@@ -47,6 +47,12 @@ h1 em { font-family: Georgia, serif; font-weight: 400; }
 .steps .number { display: block; color: var(--green); font: 13px/1.5 ui-monospace, monospace; margin-bottom: 15px; }
 h3 { font-size: 19px; line-height: 1.4; margin-bottom: 10px; }
 .steps p, .small { color: var(--muted); font-size: 15px; }
+.subscribe { display: grid; grid-template-columns: 1fr 1.1fr; align-items: start; gap: 64px; scroll-margin-top: 24px; }
+.subscribe p { color: var(--muted); }
+.subscribe-card { padding: 30px; background: #e8ecdf; border: 1px solid #c5cfbc; border-radius: 5px; }
+.subscribe-card h3 { font: 28px/1.2 Georgia, serif; margin-bottom: 16px; }
+.subscribe-card .button { text-align: center; }
+.subscribe-card .small { margin: 18px 0 0; }
 .access { display: grid; grid-template-columns: 1fr 1.1fr; gap: 64px; }
 .access p { color: var(--muted); }
 .access ul { margin: 0 0 22px; padding-left: 22px; }
@@ -74,7 +80,8 @@ code { font-size: .88em; overflow-wrap: anywhere; }
   nav { gap: 10px 18px; }
   .hero { grid-template-columns: 1fr; padding-block: 48px; gap: 40px; }
   .edition { padding: 26px; }
-  .steps, .access { grid-template-columns: 1fr; gap: 24px; }
+  .steps, .access, .subscribe { grid-template-columns: 1fr; gap: 24px; }
+  .subscribe-card { padding: 24px; }
   .section { padding-block: 44px; }
   .facts { gap: 18px; }
   .facts strong { font-size: 18px; }
