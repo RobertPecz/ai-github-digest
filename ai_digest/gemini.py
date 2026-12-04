@@ -18,6 +18,7 @@ def choose_gemini(
         "POST",
         GEMINI_API.format(model=model),
         headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
+        retry_503_delays=(15, 60),
         data={
             "systemInstruction": {"parts": [{"text": instructions}]},
             "contents": [

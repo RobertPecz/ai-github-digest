@@ -1,6 +1,6 @@
 import json
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, call, patch
 
 from ai_digest.configuration import load_content
 from ai_digest.fallback import fallback_report
@@ -27,6 +27,28 @@ class TestGemini(unittest.TestCase):
         payload = request.call_args.kwargs["data"]
         self.assertEqual(payload["systemInstruction"]["parts"][0]["text"], self.content.gemini_prompt)
         self.assertEqual(payload["generationConfig"]["responseMimeType"], "application/json")
+
+    def test_model_request_recovers_after_503(self):
+        report = fallback_report(self.repos, self.content.categories, self.content.fallback)
+        busy = Mock(status_code=503, ok=False)
+        success = Mock(status_code=200, ok=True)
+        success.json.return_value = {"candidates": [{"content": {"parts": [{"text": json.dumps(report)}]}}]}
+        with patch("ai_digest.http.requests.request", side_effect=[busy, success]) as request, \
+             patch("ai_digest.http.sleep") as sleep:
+            self.assertEqual(self.choose(model="test-model"), report)
+        self.assertEqual(request.call_count, 2)
+        sleep.assert_called_once_with(15)
+
+    def test_model_retry_limit_and_non_retryable_errors(self):
+        for status, delays in [(503, [15, 60]), (400, [])]:
+            error = Mock(status_code=status, ok=False, text="unavailable")
+            with self.subTest(status=status), \
+                 patch("ai_digest.http.requests.request", return_value=error) as request, \
+                 patch("ai_digest.http.sleep") as sleep:
+                with self.assertRaisesRegex(RuntimeError, f"HTTP {status}"):
+                    self.choose(model="test-model")
+                self.assertEqual(request.call_count, len(delays) + 1)
+                self.assertEqual(sleep.call_args_list, [call(delay) for delay in delays])
 
     def test_invalid_model_fails_before_request(self):
         with patch("ai_digest.gemini.request_json") as request:
